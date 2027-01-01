@@ -1,6 +1,6 @@
 {
   "id": "makiyayoi.demon-nicknames",
   "name": "Demon Nicknames",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "needs": { "makiyayoi.yayoi-mcm": "1.0.0" }
 }

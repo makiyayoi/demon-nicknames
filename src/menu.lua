@@ -9,6 +9,19 @@ local menu = infinifusion.mod("makiyayoi.yayoi-mcm")
 local ID = "makiyayoi.demon-nicknames"
 local screen = {}
 local back                          -- the row to go back to in the menu, once the controls of the game are all there again
+-- What is written below the settings, in the 5 languages of the menu. A line has up to 72 narrow characters, to fit the window.
+local HELP = {
+    enabled = { ja = "ニックネームを表示する", en = "Shows the nicknames", ko = "닉네임을 표시합니다",
+                ["zh-Hans"] = "显示昵称", ["zh-Hant"] = "顯示暱稱" },
+    guests = { ja = "ニックネームを表示する\nゲストには、名前を付けられない", en = "Shows the nicknames\nGuests cannot be given one",
+               ko = "닉네임을 표시합니다\n게스트에게는 이름을 붙일 수 없습니다",
+               ["zh-Hans"] = "显示昵称\n无法给临时同伴取名", ["zh-Hant"] = "顯示暱稱\n無法為客座角色取名" },
+    demon = { ja = "選ぶと、名前を入力する画面が開く\n空にすると、元の名前に戻る", en = "Opens the screen for its name\nAn empty name brings the original back",
+              ko = "선택하면 이름을 입력하는 화면이 열립니다\n비워 두면 원래 이름으로 돌아갑니다",
+              ["zh-Hans"] = "选择后打开输入名字的画面\n留空则恢复原来的名字", ["zh-Hant"] = "選擇後開啟輸入名字的畫面\n留空則恢復原本的名字" },
+    clear = { ja = "すべてのニックネームを消す", en = "Takes every nickname away", ko = "모든 닉네임을 지웁니다",
+              ["zh-Hans"] = "清除所有昵称", ["zh-Hant"] = "清除所有暱稱" },
+}
 local HEADER = { ja = "%sの名前を入力してください（全角8文字まで）", en = "Enter a name for %s. (Up to 16 characters.)", ko = "%s의 이름을 입력하세요. (최대 8자)",
                  hans = "请输入%s的名字（最多8个字）", hant = "請輸入%s的名字（最多8個字）" }
 
@@ -28,7 +41,7 @@ end
 function screen.refresh(before)
     if too_old == nil then check() end
     if too_old then return end
-    local items = { { name = "enabled", type = "toggle", title = "Enabled", default = true, help = { ja = "ニックネームを表示する", en = "Shows the nicknames" } } }
+    local items = { { name = "enabled", type = "toggle", title = "Enabled", default = true, help = HELP.enabled } }
     local any, guests = false, false
     local function add(title, demons)
         if #demons > 0 then items[#items + 1] = { type = "header", title = title } end
@@ -41,7 +54,7 @@ function screen.refresh(before)
                 local name = names.get(demon.kind, demon.number)
                 any = any or name ~= nil
                 items[#items + 1] = { name = key, type = "screen", title = line, value = name or "-", enabled_by = "enabled",
-                    help = { ja = "選ぶと、名前を入力する画面が開く\n空にすると、元の名前に戻る", en = "Opens the screen for its name\nAn empty name brings the original back" } }
+                    help = HELP.demon }
             end
         end
     end
@@ -50,11 +63,11 @@ function screen.refresh(before)
         add("Active", active)
         add("Stock", rest)
     end
-    if guests then items[1].help = { ja = "ニックネームを表示する\nゲストには、名前を付けられない", en = "Shows the nicknames\nGuests cannot be given one" } end
+    if guests then items[1].help = HELP.guests end
     if any then
         items[#items + 1] = { type = "header", title = "All" }
         items[#items + 1] = { name = "clear", type = "button", title = "Clear All Nicknames", enabled_by = "enabled", confirm = true,
-                              help = { ja = "すべてのニックネームを消す", en = "Takes every nickname away" } }
+                              help = HELP.clear }
     end
     local now = menu.register(ID, { title = "Demon Nicknames", version = "{VERSION}", author = "makiyayoi", items = items })
     if type(now) == "table" and now.enabled ~= nil then names.enabled = now.enabled end

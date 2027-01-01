@@ -510,6 +510,19 @@ for _ in range(6):
 ok("the row of a guest cannot be chosen, the others can", any("オーガ" in x for x in seen) and not any("ヨーコ" in x for x in seen))
 w.at("Enabled")
 ok("the help says that guests cannot be given one", "ゲストには、名前を付けられない" in text())
+w.key("F8")
+for code, guests, demon, clear in (("en", "Guests cannot be given one", "An empty name", "Takes every"), ("ko", "게스트에게는", "비워 두면", "모든 닉네임을"),
+                                   ("zh-Hans", "无法给临时同伴取名", "留空则恢复", "清除所有昵称"), ("zh-Hant", "無法為客座角色取名", "留空則恢復", "清除所有暱稱")):
+    g.LG = code
+    w.name("オーガ", "もふ")
+    for row, words in ("Enabled", guests), ("オーガ", demon), ("Clear All Nicknames", clear):
+        w.menu(row)
+        ok(f"{code}: the help of {row}", words in text())
+        w.key("F8")
+    w.name("オーガ", "")
+g.LG = "ja"
+w.menu("オーガ")
+w.at("Enabled")
 w.key("Enter")
 for _ in range(4):
     w.key("Down")
